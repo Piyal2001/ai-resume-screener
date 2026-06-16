@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Resume Screener Tester</title>
+</head>
+<body style="font-family: sans-serif; padding: 20px; max-width: 600px;">
+    <h2>📄 Smart AI Resumé Screener Test Form</h2>
+    <form action="http://localhost:5000/api/analyze" method="POST" enctype="multipart/form-data">
+        <p>
+            <label><b>1. Upload Resume (PDF Only):</b></label><br><br>
+            <input type="file" name="resume" accept=".pdf" required />
+        </p>
+        <p>
+            <label><b>2. Paste Job Description:</b></label><br><br>
+            <textarea name="jobDescription" rows="8" style="width: 100%;" required placeholder="Paste the technical job requirements here..."></textarea>
+        </p>
+        <button type="submit" style="padding: 10px 20px; background: #0A85EA; color: white; border: none; cursor: pointer;">
+            Run AI Analysis
+        </button>
+    </form>
+</body>
+</html>
