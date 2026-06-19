@@ -7,9 +7,9 @@ const { analyzeApplication } = require('./srv/ai-handler');
 const app = express();
 const port = process.env.PORT || 5000;
 
-const upload = multer({ 
+const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 5 * 1024 * 1024 } 
+    limits: { fileSize: 5 * 1024 * 1024 }
 });
 
 app.use(express.json());
@@ -24,7 +24,15 @@ app.get('/', (req, res) => {
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>AI Resume Screener Dashboard</title>
             <style>
-                body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 40px 20px; background: #f8fafc; color: #1e293b; }
+                body { 
+                    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+                    margin: 0; 
+                    padding: 40px 20px 80px 20px; /* Added bottom padding to prevent content from hitting the footer */
+                    background: #f8fafc; 
+                    color: #1e293b; 
+                    min-height: 100vh;
+                    box-sizing: border-box;
+                }
                 .container { max-width: 750px; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.05); margin: 0 auto; }
                 h2 { color: #0284c7; margin-top: 0; font-size: 24px; display: flex; align-items: center; gap: 10px; }
                 p.subtitle { color: #64748b; margin-top: -5px; margin-bottom: 25px; font-size: 14px; }
@@ -36,9 +44,8 @@ app.get('/', (req, res) => {
                 button:hover { background: #0369a1; }
                 button:disabled { background: #94a3b8; cursor: not-allowed; }
                 
-                /* Dynamic Dashboard Output Styling */
                 #result { margin-top: 35px; display: none; }
-                .dashboard-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; background: #ffffff; box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02); }
+                .dashboard-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; background: #ffffff; }
                 .score-row { display: flex; align-items: center; gap: 20px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; }
                 .score-circle { width: 70px; height: 70px; border-radius: 50%; background: #f0fdf4; border: 3px solid #22c55e; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #166534; }
                 .score-circle.low { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
@@ -46,7 +53,7 @@ app.get('/', (req, res) => {
                 .score-text h3 { margin: 0; font-size: 18px; color: #0f172a; }
                 .score-text p { margin: 4px 0 0 0; font-size: 14px; color: #64748b; }
                 
-                .section-title { font-size: 14px; font-weight: 700; text-transform: uppercase; tracking: 0.05em; color: #475569; margin: 20px 0 10px 0; }
+                .section-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin: 20px 0 10px 0; }
                 .badge-container { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
                 .badge { padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; }
                 .badge.match { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
@@ -55,6 +62,22 @@ app.get('/', (req, res) => {
                 .text-box { background: #f8fafc; border-left: 4px solid #0284c7; padding: 15px; border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; color: #334155; }
                 .feedback-list { margin: 0; padding-left: 20px; }
                 .feedback-list li { margin-bottom: 6px; }
+
+                /* --- NEW STYLE: Clean Semantic Sticky Footer --- */
+                footer {
+                    text-align: center;
+                    padding: 20px 0;
+                    font-size: 13px;
+                    font-weight: 500;
+                    color: #64748b;
+                    background: #ffffff;
+                    border-top: 1px solid #e2e8f0;
+                    position: fixed;
+                    bottom: 0;
+                    left: 0;
+                    width: 100%;
+                    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.03);
+                }
             </style>
         </head>
         <body>
@@ -72,7 +95,6 @@ app.get('/', (req, res) => {
                     <button type="submit" id="submitBtn">Run AI Match Audit</button>
                 </form>
                 
-                <!-- NEW COMPONENT: Transformed Interactive Dashboard -->
                 <div id="result">
                     <div class="dashboard-card">
                         <div class="score-row">
@@ -100,6 +122,10 @@ app.get('/', (req, res) => {
                 </div>
             </div>
 
+            <footer>
+                Created with 🧠 & ❤️ By Piyal Bose
+            </footer>
+
             <script>
                 document.getElementById('screenerForm').addEventListener('submit', async (e) => {
                     e.preventDefault();
@@ -121,12 +147,10 @@ app.get('/', (req, res) => {
                         });
                         const data = await response.json();
                         
-                        // --- NEW LOGIC: Dynamic JSON parsing and DOM building ---
                         const score = data.matchPercentage || 0;
                         const scoreMetric = document.getElementById('scoreMetric');
                         scoreMetric.innerText = score + "%";
                         
-                        // Color color mapping based on index performance thresholds
                         scoreMetric.className = "score-circle"; 
                         if(score < 40) scoreMetric.classList.add('low');
                         else if(score < 75) scoreMetric.classList.add('med');
@@ -136,28 +160,24 @@ app.get('/', (req, res) => {
                             score >= 40 ? "Moderate alignment. Candidate possesses baseline core functions." : 
                             "Low relevance profile index against operational schema.";
 
-                        // Render Matched Skills Badges
                         const matchContainer = document.getElementById('matchedBadges');
                         matchContainer.innerHTML = data.matchingSkills && data.matchingSkills.length ? '' : '<span style="color:#64748b; font-size:13px;">None mapped.</span>';
                         (data.matchingSkills || []).forEach(skill => {
                             matchContainer.innerHTML += \`<span class="badge match">✔️ \${skill}</span>\`;
                         });
 
-                        // Render Missing Skills Badges
                         const missingContainer = document.getElementById('missingBadges');
                         missingContainer.innerHTML = data.missingSkills && data.missingSkills.length ? '' : '<span style="color:#64748b; font-size:13px;">No critical gaps flagged.</span>';
                         (data.missingSkills || []).forEach(skill => {
                             missingContainer.innerHTML += \`<span class="badge missing">❌ \${skill}</span>\`;
                         });
 
-                        // Render Key Strengths List
                         const strengthsContainer = document.getElementById('strengthsList');
                         strengthsContainer.innerHTML = '';
                         (data.strengths || ["Demonstrated core execution capabilities"]).forEach(str => {
                             strengthsContainer.innerHTML += \`<li>\${str}</li>\`;
                         });
 
-                        // Render Text Feedback Block
                         document.getElementById('feedbackText').innerText = data.conciseFeedback || "Evaluation parameters complete.";
                         
                         resultDiv.style.display = "block";
